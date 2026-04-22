@@ -1713,65 +1713,15 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Scoring Basics
-
-
-    HOW SCORING WORKS
-
-    Points are calculated using
-    Han and Fu.
-
-    Han = value of your Yaku
-
-    Fu = value of your hand structure
-
-
-    HAN
-    VALUES
-
-    1 Han = Basic winning hand
-
-    2 Han = Double the points
-
-    3
-    Han = Mangan threshold approaching
-
-    5 Han = Mangan (8000 points)
-
-    6-7
-    Han = Haneman (12000 points)
-
-    8-10 Han = Baiman (16000 points)
-
-    11-12
-    Han = Sanbaiman (24000 points)
-
-    13+ Han = Yakuman (32000 points)
-
-
-    WINNING
-    PAYMENTS
-
-    Ron (opponent discards):
-
-    - The discarder pays the full amount.
-
-
-    Tsumo
-    (self draw):
-
-    - All opponents split the payment.
-
-    - Dealer pays more
-    than non-dealers.
-
-
-    STARTING POINTS
-
-    Each player starts with 25000 points.
-
-    The
-    goal is to end with the most points!'
+  m_text: "Yakuman Hands\n\nYakuman is the highest possible score!\nExtremely rare
+    and difficult to achieve.\n\nKOKUSHI MUSOU (Thirteen Orphans)\nOne each of 1-Man,
+    9-Man, 1-Pin, 9-Pin,\n1-Sou, 9-Sou, all 4 winds, all 3 dragons\nplus one duplicate.\n\nSUUANKOU
+    (Four Concealed Triplets)\nFour triplets all drawn without calling.\nMust win
+    by Tsumo.\n\nDAISANGEN (Big Three Dragons)\nTriplets of all three dragons:\nHaku,
+    Hatsu, and Chun.\n\nSHOUSUUSHI (Little Four Winds)\nTriplets of three winds and
+    \na pair of the fourth wind.\n\nDAISUUSHI (Big Four Winds)\nTriplets of all four
+    winds.\n\nTSUUIISOU (All Honors)\nAll tiles are honor tiles.\nOnly winds and
+    dragons.\n\nCHINROUTOU (All Terminals)\nAll tiles are terminals (1s and 9s)."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1798,8 +1748,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 10
-  m_fontSizeBase: 10
+  m_fontSize: 9
+  m_fontSizeBase: 9
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -4503,11 +4453,11 @@ RectTransform:
   - {fileID: 1822828169}
   - {fileID: 819207539}
   - {fileID: 630541189}
-  - {fileID: 2012414704}
   - {fileID: 55424941}
   - {fileID: 1083022778}
   - {fileID: 1086747489}
   - {fileID: 290571517}
+  - {fileID: 2012414704}
   m_Father: {fileID: 842485915}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -5995,7 +5945,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2012414703}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
