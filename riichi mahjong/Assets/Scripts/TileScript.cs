@@ -6,10 +6,18 @@ public class TileScript : MonoBehaviour {
     public GameObject tile;
     
     void Start(){
-
+        
     }
 
     void Update(){
 
+    }
+
+    void front(){
+
+    }
+
+    void back(){
+        
     }
 }
