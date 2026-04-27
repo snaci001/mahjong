@@ -1,0 +1,15 @@
+# Unity generated
+riichi mahjong/Library/
+riichi mahjong/Temp/
+riichi mahjong/Logs/
+riichi mahjong/UserSettings/
+riichi mahjong/*.suo
+riichi mahjong/*.user
+riichi mahjong/*.pidb
+riichi mahjong/*.booproj
+riichi mahjong/*.svd
+riichi mahjong/*.pdb
+
+# OS generated
+.DS_Store
+Thumbs.db
