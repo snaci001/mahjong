@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 
 public class HowToPlayManager : MonoBehaviour
 {
@@ -13,14 +12,13 @@ public class HowToPlayManager : MonoBehaviour
     public Button prevButton;
     public Button backButton;
 
-   void Start()
-{
-    ShowPage(0);
-    backButton.onClick.AddListener(GoBack);
-    nextButton.onClick.AddListener(NextPage);
-    prevButton.onClick.AddListener(PrevPage);
-}
-
+    void Start()
+    {
+        ShowPage(0);
+        backButton.onClick.AddListener(GoBack);
+        nextButton.onClick.AddListener(NextPage);
+        prevButton.onClick.AddListener(PrevPage);
+    }
 
     void ShowPage(int index)
     {
@@ -29,7 +27,6 @@ public class HowToPlayManager : MonoBehaviour
 
         prevButton.interactable = index > 0;
         nextButton.interactable = index < pages.Length - 1;
-
     }
 
     void NextPage()
