@@ -14,13 +14,18 @@ public class MenuManager : MonoBehaviour
     }
 
     public void StartGame()
-    {
-        Debug.Log("Start Game clicked");
-    }
+{
+    SceneManager.LoadScene("GameScene");
+}
 
     public void ExitGame()
     {
-        Application.Quit();
         Debug.Log("Exit clicked");
+
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 }
