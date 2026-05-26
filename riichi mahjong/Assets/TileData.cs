@@ -8,6 +8,18 @@ public class TileData {
     public WindDirection wind;
     public DragonColor color;
     public Sprite material;
+
+
+    public bool honor(){
+        return suit == TileType.Wind || suit == TileType.Dragon;
+    }
+
+    public string GetID()
+    {
+        if (suit == TileType.Wind) return "Wind_" + wind.ToString();
+        if (suit == TileType.Dragon) return "Dragon_" + color.ToString();
+        return suit.ToString() + "_" + number.ToString();
+    }
 }
 
 public enum TileType {
