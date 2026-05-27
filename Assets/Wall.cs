@@ -5,6 +5,8 @@ public class Wall : MonoBehaviour
 {
     public static Wall instance;
 
+    public WallDisplay wallDisplay;
+
     public Sprite[] tileSprites;
 
     private List<TileData> wall = new List<TileData>();
@@ -14,19 +16,18 @@ public class Wall : MonoBehaviour
         instance = this;
         Build();
         ShuffleDeck();
-
     }
 
     void Build()
     {
         wall.Clear();
         int index = 0;
-        // sou tiles
+        // man tiles
         for (int i = 1; i <= 9; i++)
         {
             for (int j = 0; j < 4; j++)
             {
-                wall.Add(new TileData {number = i, suit = TileType.Sou, wind = WindDirection.none, color = DragonColor.none, material = tileSprites[index]});
+                wall.Add(new TileData {number = i, suit = TileType.Man, wind = WindDirection.none, color = DragonColor.none, material = tileSprites[index]});
             }
             index++;
         }
@@ -39,12 +40,12 @@ public class Wall : MonoBehaviour
             }
             index++;
         }
-        // man tiles
+        // sou tiles
         for (int i = 1; i <= 9; i++)
         {
             for (int j = 0; j < 4; j++)
             {
-                wall.Add(new TileData {number = i, suit = TileType.Man, wind = WindDirection.none, color = DragonColor.none, material = tileSprites[index]});
+                wall.Add(new TileData {number = i, suit = TileType.Sou, wind = WindDirection.none, color = DragonColor.none, material = tileSprites[index]});
             }
             index++;
         }
@@ -128,6 +129,7 @@ public class Wall : MonoBehaviour
         if (wall.Count == 0) return null;
         var tile = wall[0];
         wall.RemoveAt(0);
+        wallDisplay.RemoveTopTile();
         return tile;
     }
 

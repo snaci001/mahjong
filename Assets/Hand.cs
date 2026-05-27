@@ -4,19 +4,19 @@ using UnityEngine.UI;
 
 public class Hand : MonoBehaviour
 {
-    public List<TileData> playerHand = new List<TileData>();
+    public List<TileData> hand = new List<TileData>();
     public Transform handArea;
     public GameObject tilePrefab;
 
     public void AddTile(TileData tile)
     {
-        playerHand.Add(tile);
+        hand.Add(tile);
         if (handArea != null) SpawnTileUI(tile);
     }
 
     public void RemoveTile(TileData tile)
     {
-        playerHand.Remove(tile);
+        hand.Remove(tile);
     }
 
     void SpawnTileUI(TileData tile)
@@ -29,7 +29,7 @@ public class Hand : MonoBehaviour
     }
 
     /*public bool CheckWin(){
-        return WinChecker.IsWinningHand(playerHand);
+        return WinChecker.IsWinningHand(hand);
     }*/
 
 }
