@@ -5,6 +5,7 @@ using TMPro;
 
 public class GameSceneManager : MonoBehaviour
 {
+    // Populated at runtime by UIBuilder.PopulateGameSceneManager()
     public Transform discardArea;
     public TextMeshProUGUI statusText;
     public TextMeshProUGUI turnText;
@@ -14,20 +15,45 @@ public class GameSceneManager : MonoBehaviour
     public Transform cpuTopHandArea;
     public Transform cpuRightHandArea;
 
+    // Still assigned via Inspector — the prefab reference is not rebuilt by UIBuilder
     public GameObject tilePrefab;
 
-    private List<TileData> playerHand = new List<TileData>();
-    private List<TileData> cpuLeftHand = new List<TileData>();
-    private List<TileData> cpuTopHand = new List<TileData>();
-    private List<TileData> cpuRightHand = new List<TileData>();
+    private List<TileData> playerHand    = new List<TileData>();
+    private List<TileData> cpuLeftHand   = new List<TileData>();
+    private List<TileData> cpuTopHand    = new List<TileData>();
+    private List<TileData> cpuRightHand  = new List<TileData>();
 
     private int currentPlayer = 0;
 
     void Start()
     {
+        // Wire all UI references from the builder (runs in Awake, so ready by now)
+        UIBuilder ui = UIBuilder.instance;
+        ui.PopulateGameSceneManager(this);
+
+        ui.drawButton.onClick.AddListener(DrawTile);
+        ui.discardButton.onClick.AddListener(DiscardSelectedTile);
+        ui.checkWinButton.onClick.AddListener(CheckWin);
+
+        TileSelect.OnSelectionChanged += OnTileSelectionChanged;
+
         UpdateTurnUI();
         Deal();
+        ui.UpdateWallCount(Wall.instance.TilesRemaining());
     }
+
+    void OnDestroy()
+    {
+        TileSelect.OnSelectionChanged -= OnTileSelectionChanged;
+    }
+
+    // Keep DISCARD button in sync with whether a tile is selected
+    void OnTileSelectionChanged(bool hasSelection)
+    {
+        // UIBuilder also subscribes to this; nothing extra needed here
+    }
+
+    // ── Tile UI helpers ───────────────────────────────────────────
 
     void SetTileUI(GameObject tileGO, TileData tile)
     {
@@ -38,49 +64,55 @@ public class GameSceneManager : MonoBehaviour
         if (data != null) data.tileData = tile;
     }
 
+    // Player tiles: 60x80px — larger since this is the active hand
     void FormatPlayerTile(GameObject tileGO)
     {
         RectTransform rt = tileGO.GetComponent<RectTransform>();
-        if (rt != null)
-        {
-            rt.localScale = new Vector3(1.7f, 1.7f, 1f);
-            rt.localRotation = Quaternion.identity;
-        }
+        if (rt == null) return;
+        rt.sizeDelta     = new Vector2(60, 80);
+        rt.localScale    = Vector3.one;
+        rt.localRotation = Quaternion.identity;
+
+        LayoutElement le = tileGO.GetComponent<LayoutElement>() ?? tileGO.AddComponent<LayoutElement>();
+        le.preferredWidth  = 60;
+        le.preferredHeight = 80;
     }
 
+    // CPU tiles: uniform 40x55px across all three opponents
     void FormatCPUTile(GameObject tileGO, int player)
     {
         RectTransform rt = tileGO.GetComponent<RectTransform>();
         if (rt == null) return;
+        rt.sizeDelta     = new Vector2(40, 55);
+        rt.localScale    = Vector3.one;
+        rt.localRotation = Quaternion.identity;
 
-        if (player == 1 || player == 3)
-        {
-            rt.localScale = new Vector3(1.2f, 1.2f, 1f);
-            rt.localRotation = Quaternion.identity;
-        }
-        else if (player == 2)
-        {
-            rt.localScale = new Vector3(0.75f, 0.75f, 1f);
-            rt.localRotation = Quaternion.identity;
-        }
+        LayoutElement le = tileGO.GetComponent<LayoutElement>() ?? tileGO.AddComponent<LayoutElement>();
+        le.preferredWidth  = 40;
+        le.preferredHeight = 55;
     }
+
+    // Discard reparents into the GridLayoutGroup container.
+    // Soft cap at 40 visible tiles (10 cols × 4 rows): older tiles are hidden
+    // so the grid never overflows the center panel. Game-logic data is unaffected.
+    const int MaxVisibleDiscards = 40;
 
     void PlaceInDiscard(Transform tile)
     {
         tile.SetParent(discardArea, false);
-        tile.localScale = Vector3.one;
+        tile.localScale    = Vector3.one;
         tile.localRotation = Quaternion.identity;
 
-        RectTransform rt = tile.GetComponent<RectTransform>();
-        if (rt == null) return;
+        // Remove LayoutElement so the GridLayoutGroup uses its own cell size
+        LayoutElement le = tile.GetComponent<LayoutElement>();
+        if (le != null) Destroy(le);
 
-        int discardCount = discardArea.childCount - 1;
-
-        float x = (discardCount % 6) * 75f - 180f;
-        float y = -(discardCount / 6) * 90f + 20f;
-
-        rt.anchoredPosition = new Vector2(x, y);
+        // Hide the oldest tile once we exceed the cap
+        if (discardArea.childCount > MaxVisibleDiscards)
+            discardArea.GetChild(0).gameObject.SetActive(false);
     }
+
+    // ── Deal ──────────────────────────────────────────────────────
 
     void Deal()
     {
@@ -95,8 +127,8 @@ public class GameSceneManager : MonoBehaviour
                 FormatPlayerTile(tileGO);
             }
 
-            DealCPUTile(cpuLeftHand, cpuLeftHandArea, 1);
-            DealCPUTile(cpuTopHand, cpuTopHandArea, 2);
+            DealCPUTile(cpuLeftHand,  cpuLeftHandArea,  1);
+            DealCPUTile(cpuTopHand,   cpuTopHandArea,   2);
             DealCPUTile(cpuRightHand, cpuRightHandArea, 3);
         }
     }
@@ -105,13 +137,13 @@ public class GameSceneManager : MonoBehaviour
     {
         TileData cpuTile = Wall.instance.Draw();
         if (cpuTile == null) return;
-
         cpuHand.Add(cpuTile);
-
         GameObject tileGO = Instantiate(tilePrefab, cpuArea, false);
         SetTileUI(tileGO, cpuTile);
         FormatCPUTile(tileGO, player);
     }
+
+    // ── Player actions ────────────────────────────────────────────
 
     public void DiscardSelectedTile()
     {
@@ -134,7 +166,6 @@ public class GameSceneManager : MonoBehaviour
             playerHand.Remove(selectedData.tileData);
 
         TileSelect.currentlySelected.Deselect();
-
         PlaceInDiscard(selectedTile.transform);
 
         statusText.text = "Tile discarded.";
@@ -157,13 +188,17 @@ public class GameSceneManager : MonoBehaviour
             return;
         }
 
-        playerHand.Add(drawnTile);
+        // Deselect any tile so the hand re-lays out cleanly with the new tile
+        if (TileSelect.currentlySelected != null)
+            TileSelect.currentlySelected.Deselect();
 
+        playerHand.Add(drawnTile);
         GameObject tileGO = Instantiate(tilePrefab, playerHandArea, false);
         SetTileUI(tileGO, drawnTile);
         FormatPlayerTile(tileGO);
 
         statusText.text = "Tile drawn.";
+        UIBuilder.instance.UpdateWallCount(Wall.instance.TilesRemaining());
     }
 
     public void CheckWin()
@@ -180,13 +215,11 @@ public class GameSceneManager : MonoBehaviour
         }
     }
 
+    // ── Turn management ───────────────────────────────────────────
+
     public void NextTurn()
     {
-        currentPlayer++;
-
-        if (currentPlayer > 3)
-            currentPlayer = 0;
-
+        currentPlayer = (currentPlayer + 1) % 4;
         UpdateTurnUI();
 
         if (currentPlayer != 0)
@@ -195,14 +228,13 @@ public class GameSceneManager : MonoBehaviour
 
     private void UpdateTurnUI()
     {
-        if (currentPlayer == 0)
-            turnText.text = "Player Turn";
-        else if (currentPlayer == 1)
-            turnText.text = "CPU Left Turn";
-        else if (currentPlayer == 2)
-            turnText.text = "CPU Top Turn";
-        else if (currentPlayer == 3)
-            turnText.text = "CPU Right Turn";
+        turnText.text = currentPlayer switch
+        {
+            0 => "Player Turn",
+            1 => "CPU Left Turn",
+            2 => "CPU Top Turn",
+            _ => "CPU Right Turn"
+        };
     }
 
     private void CPUTurn()
@@ -210,21 +242,9 @@ public class GameSceneManager : MonoBehaviour
         Transform cpuArea;
         List<TileData> cpuHand;
 
-        if (currentPlayer == 1)
-        {
-            cpuArea = cpuLeftHandArea;
-            cpuHand = cpuLeftHand;
-        }
-        else if (currentPlayer == 2)
-        {
-            cpuArea = cpuTopHandArea;
-            cpuHand = cpuTopHand;
-        }
-        else
-        {
-            cpuArea = cpuRightHandArea;
-            cpuHand = cpuRightHand;
-        }
+        if (currentPlayer == 1)      { cpuArea = cpuLeftHandArea;  cpuHand = cpuLeftHand;  }
+        else if (currentPlayer == 2) { cpuArea = cpuTopHandArea;   cpuHand = cpuTopHand;   }
+        else                         { cpuArea = cpuRightHandArea; cpuHand = cpuRightHand; }
 
         if (Wall.instance.TilesRemaining() == 0)
         {
@@ -233,15 +253,15 @@ public class GameSceneManager : MonoBehaviour
         }
 
         TileData drawnTile = Wall.instance.Draw();
-
         if (drawnTile != null)
         {
             cpuHand.Add(drawnTile);
-
             GameObject tileGO = Instantiate(tilePrefab, cpuArea, false);
             SetTileUI(tileGO, drawnTile);
             FormatCPUTile(tileGO, currentPlayer);
         }
+
+        UIBuilder.instance.UpdateWallCount(Wall.instance.TilesRemaining());
 
         if (cpuArea.childCount > 0)
         {
