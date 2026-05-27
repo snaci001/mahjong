@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections.Generic;
 using TMPro;
 
 public class GameSceneManager : MonoBehaviour
@@ -14,6 +15,11 @@ public class GameSceneManager : MonoBehaviour
     public Transform cpuRightHandArea;
 
     public GameObject tilePrefab;
+
+    private List<TileData> playerHand = new List<TileData>();
+    private List<TileData> cpuLeftHand = new List<TileData>();
+    private List<TileData> cpuTopHand = new List<TileData>();
+    private List<TileData> cpuRightHand = new List<TileData>();
 
     private bool hasDrawnTile = false;
     private int currentPlayer = 0; 
@@ -33,6 +39,7 @@ public class GameSceneManager : MonoBehaviour
             TileData playerTile = Wall.instance.Draw();
             if (playerTile != null)
             {
+                playerHand.Add(playerTile);
                 GameObject tileGO = Instantiate(tilePrefab, playerHandArea);
                 tileGO.GetComponent<Image>().sprite = playerTile.material;
                 tileGO.GetComponent<TileSelectData>().tileData = playerTile;
@@ -40,6 +47,7 @@ public class GameSceneManager : MonoBehaviour
             // CPU Left
             TileData cpuLeftTile = Wall.instance.Draw();
             if (cpuLeftTile != null){
+                cpuLeftHand.Add(cpuLeftTile);
                 GameObject tileGO = Instantiate(tilePrefab, cpuLeftHandArea);
                 tileGO.GetComponent<Image>().sprite = cpuLeftTile.material;
                 tileGO.GetComponent<TileSelectData>().tileData = cpuLeftTile;
@@ -47,6 +55,7 @@ public class GameSceneManager : MonoBehaviour
             // CPU Top
             TileData cpuTopTile = Wall.instance.Draw();
             if (cpuTopTile != null){
+                cpuTopHand.Add(cpuTopTile);
                 GameObject tileGO = Instantiate(tilePrefab, cpuTopHandArea);
                 tileGO.GetComponent<Image>().sprite = cpuTopTile.material;
                 tileGO.GetComponent<TileSelectData>().tileData = cpuTopTile;
@@ -54,6 +63,7 @@ public class GameSceneManager : MonoBehaviour
             // CPU Right
             TileData cpuRightTile = Wall.instance.Draw();
             if (cpuRightTile != null){
+                cpuRightHand.Add(cpuRightTile);
                 GameObject tileGO = Instantiate(tilePrefab, cpuRightHandArea);
                 tileGO.GetComponent<Image>().sprite = cpuRightTile.material;
                 tileGO.GetComponent<TileSelectData>().tileData = cpuRightTile;
@@ -109,6 +119,7 @@ public class GameSceneManager : MonoBehaviour
             statusText.text = "Wall is empty!";
             return;
         }
+        playerHand.Add(drawnTile);
 
         GameObject tileGO = Instantiate(tilePrefab, playerHandArea);
         tileGO.GetComponent<Image>().sprite = drawnTile.material;
@@ -127,6 +138,13 @@ public class GameSceneManager : MonoBehaviour
         if (tileCount == 14)
         {
             statusText.text = "Checking hand... win logic coming next.";
+
+            if (Win.IsWinningHand(playerHand)){
+                statusText.text = "You win!";
+            }
+            else{
+                statusText.text = "Not a winning hand yet.";
+            }
         }
         else
         {
@@ -195,9 +213,11 @@ public class GameSceneManager : MonoBehaviour
         }
 
         TileData drawnTile = Wall.instance.Draw();
-        if (drawnTile != null)
-            Instantiate(tilePrefab, cpuArea);
-
+        if (drawnTile != null){
+            GameObject tileGO = Instantiate(tilePrefab, cpuArea);
+            tileGO.GetComponent<Image>().sprite = drawnTile.material;
+            tileGO.GetComponent<TileSelectData>().tileData = drawnTile;
+        }
         if (cpuArea.childCount > 0)
         {
             int randomIndex = Random.Range(0, cpuArea.childCount);
