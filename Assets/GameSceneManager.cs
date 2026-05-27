@@ -43,7 +43,6 @@ public class GameSceneManager : MonoBehaviour
                 GameObject tileGO = Instantiate(tilePrefab, cpuLeftHandArea);
                 tileGO.GetComponent<Image>().sprite = cpuLeftTile.material;
                 tileGO.GetComponent<TileSelectData>().tileData = cpuLeftTile;
-                Debug.Log($"CPU Left tile {i} spawned under {cpuLeftHandArea.name}");
             }
             // CPU Top
             TileData cpuTopTile = Wall.instance.Draw();
@@ -51,7 +50,6 @@ public class GameSceneManager : MonoBehaviour
                 GameObject tileGO = Instantiate(tilePrefab, cpuTopHandArea);
                 tileGO.GetComponent<Image>().sprite = cpuTopTile.material;
                 tileGO.GetComponent<TileSelectData>().tileData = cpuTopTile;
-                Instantiate(tilePrefab, cpuTopHandArea);
             }
             // CPU Right
             TileData cpuRightTile = Wall.instance.Draw();
@@ -59,7 +57,6 @@ public class GameSceneManager : MonoBehaviour
                 GameObject tileGO = Instantiate(tilePrefab, cpuRightHandArea);
                 tileGO.GetComponent<Image>().sprite = cpuRightTile.material;
                 tileGO.GetComponent<TileSelectData>().tileData = cpuRightTile;
-                Instantiate(tilePrefab, cpuRightHandArea);
             }
         }
     }
