@@ -10,8 +10,10 @@ public class GameSceneManager : MonoBehaviour
     public Transform playerHandArea;
     public GameObject tilePrefab;
 
+    public Hand playerHand;
+
     private bool hasDrawnTile = false;
-    private int currentPlayer = 0; 
+    private int currentPlayer = 0;
     // 0 = Player, 1 = CPU Left, 2 = CPU Top, 3 = CPU Right
 
     void Start()
@@ -60,7 +62,15 @@ public class GameSceneManager : MonoBehaviour
             return;
         }
 
-        Instantiate(tilePrefab, playerHandArea);
+        TileData drawnTile = Wall.instance.Draw();
+
+        if (drawnTile == null)
+        {
+            statusText.text = "No tiles left in wall.";
+            return;
+        }
+
+        playerHand.AddTile(drawnTile);
 
         statusText.text = "Tile drawn.";
         hasDrawnTile = true;
@@ -68,11 +78,26 @@ public class GameSceneManager : MonoBehaviour
 
     public void CheckWin()
     {
-        int tileCount = playerHandArea.childCount;
+        if (playerHand == null)
+        {
+            statusText.text = "Player hand not connected.";
+            return;
+        }
+
+        int tileCount = playerHand.playerHand.Count;
 
         if (tileCount == 14)
         {
-            statusText.text = "Checking hand... win logic coming next.";
+            bool didWin = Win.IsWinningHand(playerHand.playerHand);
+
+            if (didWin)
+            {
+                statusText.text = "Winning hand!";
+            }
+            else
+            {
+                statusText.text = "Not a winning hand.";
+            }
         }
         else
         {

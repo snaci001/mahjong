@@ -12,6 +12,8 @@ public class Wall : MonoBehaviour
     void Awake()
     {
         instance = this;
+        Build();
+        ShuffleDeck();
 
     }
 
