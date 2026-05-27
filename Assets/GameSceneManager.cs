@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 public class GameSceneManager : MonoBehaviour
@@ -8,6 +9,10 @@ public class GameSceneManager : MonoBehaviour
     public TextMeshProUGUI turnText;
 
     public Transform playerHandArea;
+    public Transform cpuLeftHandArea;
+    public Transform cpuTopHandArea;
+    public Transform cpuRightHandArea;
+
     public GameObject tilePrefab;
 
     private bool hasDrawnTile = false;
@@ -17,6 +22,46 @@ public class GameSceneManager : MonoBehaviour
     void Start()
     {
         UpdateTurnUI();
+        Deal();
+    }
+
+    void Deal()
+    {
+        for (int i = 0; i < 13; i++)
+        {
+            // Player
+            TileData playerTile = Wall.instance.Draw();
+            if (playerTile != null)
+            {
+                GameObject tileGO = Instantiate(tilePrefab, playerHandArea);
+                tileGO.GetComponent<Image>().sprite = playerTile.material;
+                tileGO.GetComponent<TileSelectData>().tileData = playerTile;
+            }
+            // CPU Left
+            TileData cpuLeftTile = Wall.instance.Draw();
+            if (cpuLeftTile != null){
+                GameObject tileGO = Instantiate(tilePrefab, cpuLeftHandArea);
+                tileGO.GetComponent<Image>().sprite = cpuLeftTile.material;
+                tileGO.GetComponent<TileSelectData>().tileData = cpuLeftTile;
+                Debug.Log($"CPU Left tile {i} spawned under {cpuLeftHandArea.name}");
+            }
+            // CPU Top
+            TileData cpuTopTile = Wall.instance.Draw();
+            if (cpuTopTile != null){
+                GameObject tileGO = Instantiate(tilePrefab, cpuTopHandArea);
+                tileGO.GetComponent<Image>().sprite = cpuTopTile.material;
+                tileGO.GetComponent<TileSelectData>().tileData = cpuTopTile;
+                Instantiate(tilePrefab, cpuTopHandArea);
+            }
+            // CPU Right
+            TileData cpuRightTile = Wall.instance.Draw();
+            if (cpuRightTile != null){
+                GameObject tileGO = Instantiate(tilePrefab, cpuRightHandArea);
+                tileGO.GetComponent<Image>().sprite = cpuRightTile.material;
+                tileGO.GetComponent<TileSelectData>().tileData = cpuRightTile;
+                Instantiate(tilePrefab, cpuRightHandArea);
+            }
+        }
     }
 
     public void DiscardSelectedTile()
@@ -60,7 +105,19 @@ public class GameSceneManager : MonoBehaviour
             return;
         }
 
-        Instantiate(tilePrefab, playerHandArea);
+        TileData drawnTile = Wall.instance.Draw();
+
+        if (drawnTile == null)
+        {
+            statusText.text = "Wall is empty!";
+            return;
+        }
+
+        GameObject tileGO = Instantiate(tilePrefab, playerHandArea);
+        tileGO.GetComponent<Image>().sprite = drawnTile.material;
+        tileGO.GetComponent<TileSelectData>().tileData = drawnTile;
+
+        //Instantiate(tilePrefab, playerHandArea);
 
         statusText.text = "Tile drawn.";
         hasDrawnTile = true;
@@ -119,7 +176,38 @@ public class GameSceneManager : MonoBehaviour
 
     private void CPUTurn()
     {
-        statusText.text = "CPU discarded a tile.";
+        Transform cpuArea;
+
+        if (currentPlayer == 1)
+        {
+            cpuArea = cpuLeftHandArea;
+        }
+        else if (currentPlayer == 2)
+        {
+            cpuArea = cpuTopHandArea;
+        }
+        else
+        {
+            cpuArea = cpuRightHandArea;
+        }
+
+        if (Wall.instance.TilesRemaining() == 0)
+        {
+            statusText.text = "Draw! Wall is empty.";
+            return;
+        }
+
+        TileData drawnTile = Wall.instance.Draw();
+        if (drawnTile != null)
+            Instantiate(tilePrefab, cpuArea);
+
+        if (cpuArea.childCount > 0)
+        {
+            int randomIndex = Random.Range(0, cpuArea.childCount);
+            Destroy(cpuArea.GetChild(randomIndex).gameObject);
+        }
+
+        statusText.text = $"{turnText.text} discarded a tile.";
         NextTurn();
     }
 }
