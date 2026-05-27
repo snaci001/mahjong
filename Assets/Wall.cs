@@ -6,7 +6,6 @@ public class Wall : MonoBehaviour
     public static Wall instance;
 
     public WallDisplay wallDisplay;
-
     public Sprite[] tileSprites;
 
     private List<TileData> wall = new List<TileData>();
@@ -18,100 +17,68 @@ public class Wall : MonoBehaviour
         ShuffleDeck();
     }
 
+    Sprite GetTileSprite(int index)
+    {
+        if (tileSprites != null && index >= 0 && index < tileSprites.Length)
+        {
+            return tileSprites[index];
+        }
+
+        return null;
+    }
+
     void Build()
     {
         wall.Clear();
         int index = 0;
-        // man tiles
+
         for (int i = 1; i <= 9; i++)
         {
             for (int j = 0; j < 4; j++)
-            {
-                wall.Add(new TileData {number = i, suit = TileType.Man, wind = WindDirection.none, color = DragonColor.none, material = tileSprites[index]});
-            }
+                wall.Add(new TileData { number = i, suit = TileType.Man, wind = WindDirection.none, color = DragonColor.none, material = GetTileSprite(index) });
             index++;
         }
-        // pin tiles
+
         for (int i = 1; i <= 9; i++)
         {
             for (int j = 0; j < 4; j++)
-            {
-                wall.Add(new TileData {number = i, suit = TileType.Pin, wind = WindDirection.none, color = DragonColor.none, material = tileSprites[index]});
-            }
+                wall.Add(new TileData { number = i, suit = TileType.Pin, wind = WindDirection.none, color = DragonColor.none, material = GetTileSprite(index) });
             index++;
         }
-        // sou tiles
+
         for (int i = 1; i <= 9; i++)
         {
             for (int j = 0; j < 4; j++)
-            {
-                wall.Add(new TileData {number = i, suit = TileType.Sou, wind = WindDirection.none, color = DragonColor.none, material = tileSprites[index]});
-            }
+                wall.Add(new TileData { number = i, suit = TileType.Sou, wind = WindDirection.none, color = DragonColor.none, material = GetTileSprite(index) });
             index++;
         }
-        // north tiles
-        for (int i = 1; i <= 1; i++)
-        {
-            for (int j = 0; j < 4; j++)
-            {
-                wall.Add(new TileData {number = 0, suit = TileType.Wind, wind = WindDirection.north, color = DragonColor.none, material = tileSprites[index]});
-            }
-            index++;
-        }
-        // south tiles
-        for (int i = 1; i <= 1; i++)
-        {
-            for (int j = 0; j < 4; j++)
-            {
-                wall.Add(new TileData {number = 0, suit = TileType.Wind, wind = WindDirection.south, color = DragonColor.none, material = tileSprites[index]});
-            }
-            index++;
-        }
-        // east tiles
-        for (int i = 1; i <= 1; i++)
-        {
-            for (int j = 0; j < 4; j++)
-            {
-                wall.Add(new TileData {number = 0, suit = TileType.Wind, wind = WindDirection.east, color = DragonColor.none, material = tileSprites[index]});
-            }
-            index++;
-        }
-        // west tiles
-        for (int i = 1; i <= 1; i++)
-        {
-            for (int j = 0; j < 4; j++)
-            {
-                wall.Add(new TileData {number = 0, suit = TileType.Wind, wind = WindDirection.west, color = DragonColor.none, material = tileSprites[index]});
-            }
-            index++;
-        }
-        // red dragon tiles
-        for (int i = 1; i <= 1; i++)
-        {
-            for (int j = 0; j < 4; j++)
-            {
-                wall.Add(new TileData {number = 0, suit = TileType.Dragon, wind = WindDirection.none, color = DragonColor.red, material = tileSprites[index]});
-            }
-            index++;
-        }
-        // green dragon tiles
-        for (int i = 1; i <= 1; i++)
-        {
-            for (int j = 0; j < 4; j++)
-            {
-                wall.Add(new TileData {number = 0, suit = TileType.Dragon, wind = WindDirection.none, color = DragonColor.green, material = tileSprites[index]});
-            }
-            index++;
-        }
-        // white dragon tiles
-        for (int i = 1; i <= 1; i++)
-        {
-            for (int j = 0; j < 4; j++)
-            {
-                wall.Add(new TileData {number = 0, suit = TileType.Dragon, wind = WindDirection.none, color = DragonColor.white, material = tileSprites[index]});
-            }
-            index++;
-        }
+
+        for (int j = 0; j < 4; j++)
+            wall.Add(new TileData { number = 0, suit = TileType.Wind, wind = WindDirection.north, color = DragonColor.none, material = GetTileSprite(index) });
+        index++;
+
+        for (int j = 0; j < 4; j++)
+            wall.Add(new TileData { number = 0, suit = TileType.Wind, wind = WindDirection.south, color = DragonColor.none, material = GetTileSprite(index) });
+        index++;
+
+        for (int j = 0; j < 4; j++)
+            wall.Add(new TileData { number = 0, suit = TileType.Wind, wind = WindDirection.east, color = DragonColor.none, material = GetTileSprite(index) });
+        index++;
+
+        for (int j = 0; j < 4; j++)
+            wall.Add(new TileData { number = 0, suit = TileType.Wind, wind = WindDirection.west, color = DragonColor.none, material = GetTileSprite(index) });
+        index++;
+
+        for (int j = 0; j < 4; j++)
+            wall.Add(new TileData { number = 0, suit = TileType.Dragon, wind = WindDirection.none, color = DragonColor.red, material = GetTileSprite(index) });
+        index++;
+
+        for (int j = 0; j < 4; j++)
+            wall.Add(new TileData { number = 0, suit = TileType.Dragon, wind = WindDirection.none, color = DragonColor.green, material = GetTileSprite(index) });
+        index++;
+
+        for (int j = 0; j < 4; j++)
+            wall.Add(new TileData { number = 0, suit = TileType.Dragon, wind = WindDirection.none, color = DragonColor.white, material = GetTileSprite(index) });
     }
 
     void ShuffleDeck()
@@ -123,17 +90,23 @@ public class Wall : MonoBehaviour
         }
     }
 
-
     public TileData Draw()
     {
         if (wall.Count == 0) return null;
+
         var tile = wall[0];
         wall.RemoveAt(0);
-        wallDisplay.RemoveTopTile();
+
+        if (wallDisplay != null)
+        {
+            wallDisplay.RemoveTopTile();
+        }
+
         return tile;
     }
 
-    public int TilesRemaining() {
+    public int TilesRemaining()
+    {
         return wall.Count;
     }
 }
